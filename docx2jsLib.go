@@ -326,32 +326,47 @@ func (ps *docPState) creDomFile(jsFileShort string) (err error) {
                     }
                     if pch.Run != nil {
                         prop := pch.Run.Property
+					//	single := false
+					//  if (prop == nil) & (len(cpar.Children) == 1) {single = true}
+                        ps.elCnt++
+						el := "txtel"
+						if len(cpar.Children) > 1 {
+							el = fmt.Sprintf("spEl%d", ps.elCnt)
+                        	fmt.Fprintf(jsFil,"  const %s = document.createElement('span');\n", el)
+						}
+//                  fmt.Fprintf(jsFil,"  spEl%d.textContent='%s';\n", runcount, rch.Text.Text)
                         if prop != nil {
                             if  prop.Bold != nil {
                                 ps.pBold = !ps.pBold
                                 if dbg {fmt.Fprintf(jsFil,"//     Bold %t\n", ps.pBold)}
+                        		if !ps.pBold {
+									fmt.Fprintf(jsFil,"  %s.style.fontWeight='normal';\n", el)
+                        		} else {
+									fmt.Fprintf(jsFil,"  %s.style.fontWeight='bold';\n", el)
+								}
                             }
                             if prop.Italic != nil {
                                 ps.pItalic = !ps.pItalic
                                 if dbg {fmt.Fprintf(jsFil,"//     Italic %t\n", ps.pItalic)}
+                        		if !ps.pItalic {
+									fmt.Fprintf(jsFil,"  %s.style.fontStyle='normal';\n", el)
+								} else {
+									fmt.Fprintf(jsFil,"  %s.style.fontStyle='italic';\n", el)
+								}
                             }
                         }
-                        ps.elCnt++
-                        fmt.Fprintf(jsFil,"  const spEl%d = document.createElement('span');\n",ps.elCnt)
-//                  fmt.Fprintf(jsFil,"  spEl%d.textContent='%s';\n", runcount, rch.Text.Text)
-                        if !ps.pBold {fmt.Fprintf(jsFil,"  spEl%d.style.fontWeight='normal';\n",ps.elCnt)}
-                        if ps.pBold {fmt.Fprintf(jsFil,"  spEl%d.style.fontWeight='bold';\n",ps.elCnt)}
-                        if !ps.pItalic {fmt.Fprintf(jsFil,"  spEl%d.style.fontStyle='normal';\n",ps.elCnt)}
-                        if ps.pItalic {fmt.Fprintf(jsFil,"  spEl%d.style.fontStyle='italic';\n",ps.elCnt)}
 
 						if dbg { fmt.Fprintf(jsFil, "// pch.run.children: %d\n", len(pch.Run.Children))}
                         for  _, rch := range pch.Run.Children {
                             runcount++
                             //fmt.Fprintf(jsFil,"//   RunChild %d\n", runcount)
                             if rch.Text != nil {
-                            	fmt.Fprintf(jsFil,"  const eltxt = document.createTextNode('%s');\n",rch.Text.Text)
-                            	fmt.Fprintf(jsFil,"  const spEl%d.appendChild(eltxt);\n",ps.elCnt)
-                        		fmt.Fprintf(jsFil,"  txtel.appendChild(spEl%d);\n", ps.elCnt)
+                            	fmt.Fprintf(jsFil,"  eltxt = document.createTextNode('%s');\n", rch.Text.Text)
+ 								if len(cpar.Children) > 1 {
+									fmt.Fprintf(jsFil,"  %s.appendChild(eltxt);\n", el)
+								} else {
+                        			fmt.Fprintf(jsFil,"  txtel.appendChild(eltxt);\n")
+								}
 							}
                         	if rch.Drawing != nil {
                             	jsFil.WriteString("  const imgel = document.createElement('img');\n")
